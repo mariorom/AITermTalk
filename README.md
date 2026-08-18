@@ -55,6 +55,7 @@ Start typing letters to filter, use ↑↓ to navigate, Enter to run, Esc to can
 | `/name`              | Rename the current session                        |
 | `/chats`             | Browse saved sessions and load one                |
 | `/delete`            | Delete the current session (with confirmation)    |
+| `/delete_and_new`    | Delete the current session and start a fresh one  |
 
 ### Keyboard shortcuts
 

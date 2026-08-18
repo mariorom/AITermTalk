@@ -17,7 +17,7 @@ class App
   COMMANDS = %w[
     select_model help exit
     enable_websearch disable_websearch
-    clear new name chats delete
+    clear new name chats delete delete_and_new
   ].freeze
 
   COMMAND_DESC = {
@@ -30,7 +30,8 @@ class App
     'new'               => 'Start a new chat session',
     'name'              => 'Rename the current session',
     'chats'             => 'Browse & load a previous session',
-    'delete'            => 'Delete the current chat session'
+    'delete'            => 'Delete the current chat session',
+    'delete_and_new'    => 'Delete the current chat session and start a new one'
   }.freeze
 
   def initialize(api_key)
@@ -155,6 +156,7 @@ class App
 
   def main_loop
     loop do
+      print_prompt_separator
       input = read_input(build_prompt_str)
       next if input.nil? || input.strip.empty?
 
@@ -175,6 +177,13 @@ class App
     end
   end
 
+
+  # A dim red dashed rule drawn right above every prompt, so the input line is
+  # easy to find after a long answer without pulling the eye while reading.
+  def print_prompt_separator
+    width = (IO.console&.winsize&.last || 80).clamp(8, 999)
+    puts @pastel.red.dim('╌' * width)
+  end
 
   def build_prompt_str
     ws_tag = if @model[:web_search_capable]
@@ -456,6 +465,7 @@ class App
     when 'name'             then cmd_name
     when 'chats'            then cmd_chats
     when 'delete'           then cmd_delete
+    when 'delete_and_new'   then cmd_delete_and_new
     else
       puts @pastel.red("Unknown command: /#{cmd}   (type /help for help)")
     end
@@ -635,6 +645,31 @@ class App
     @session = ChatSession.new(@model)
     @session.web_search_enabled = prev_web_search && @model[:web_search_capable]
     puts @pastel.green("✓ New chat session: #{@session.name}")
+  end
+
+  # Like /delete followed by /new, but the only prompt is the delete
+  # confirmation — no session picker afterwards.
+  def cmd_delete_and_new
+    confirmed = @prompt.select(
+      "Delete \"#{@session.name}\" and start a new chat?",
+      [{ name: 'No',  value: false }, { name: 'Yes', value: true }],
+      cycle: false
+    )
+    return unless confirmed
+
+    file    = @session.file_path
+    prev_ws = @session.web_search_enabled
+
+    if File.exist?(file)
+      File.delete(file)
+      puts @pastel.yellow("✓ Deleted: #{@session.name}")
+    end
+
+    @session = ChatSession.new(@model)
+    @session.web_search_enabled = prev_ws && @model[:web_search_capable]
+    puts @pastel.green("✓ New chat session: #{@session.name}")
+  rescue TTY::Reader::InputInterrupt, Interrupt
+    puts "\nCanceled."
   end
 
   # ── OpenAI call ───────────────────────────────────────────────────────────
