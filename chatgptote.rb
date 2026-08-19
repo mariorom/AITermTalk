@@ -10,6 +10,7 @@ $LOAD_PATH.unshift File.join(__dir__, 'lib')
 
 require 'models_data'
 require 'chat_session'
+require 'html_exporter'
 require 'app'
 
 api_key = ENV['OPENAI_ACCESS_TOKEN']

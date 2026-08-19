@@ -17,7 +17,7 @@ class App
   COMMANDS = %w[
     select_model help exit
     enable_websearch disable_websearch
-    clear new name chats delete delete_and_new
+    clear new name chats delete delete_and_new view_in_browser
   ].freeze
 
   COMMAND_DESC = {
@@ -31,7 +31,8 @@ class App
     'name'              => 'Rename the current session',
     'chats'             => 'Browse & load a previous session',
     'delete'            => 'Delete the current chat session',
-    'delete_and_new'    => 'Delete the current chat session and start a new one'
+    'delete_and_new'    => 'Delete the current chat session and start a new one',
+    'view_in_browser'   => 'Render the current chat as HTML and open it in the browser'
   }.freeze
 
   def initialize(api_key)
@@ -466,6 +467,7 @@ class App
     when 'chats'            then cmd_chats
     when 'delete'           then cmd_delete
     when 'delete_and_new'   then cmd_delete_and_new
+    when 'view_in_browser'  then cmd_view_in_browser
     else
       puts @pastel.red("Unknown command: /#{cmd}   (type /help for help)")
     end
@@ -670,6 +672,28 @@ class App
     puts @pastel.green("✓ New chat session: #{@session.name}")
   rescue TTY::Reader::InputInterrupt, Interrupt
     puts "\nCanceled."
+  end
+
+  # Write the stored session JSON out as chats/<same-name>.html and hand it to
+  # the default browser.
+  def cmd_view_in_browser
+    if @session.message_count.zero?
+      puts @pastel.yellow('Nothing to view yet — this session has no messages.')
+      return
+    end
+
+    save_session
+
+    html_path = HtmlExporter.export(@session.file_path)
+    puts @pastel.green("✓ Wrote #{html_path}")
+
+    if HtmlExporter.open_in_browser(html_path)
+      puts @pastel.dim('  Opening in your browser…')
+    else
+      puts @pastel.yellow("  Could not launch a browser — open the file manually.")
+    end
+  rescue StandardError => e
+    puts @pastel.red("Could not export chat: #{e.message}")
   end
 
   # ── OpenAI call ───────────────────────────────────────────────────────────

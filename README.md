@@ -56,6 +56,7 @@ Start typing letters to filter, use ↑↓ to navigate, Enter to run, Esc to can
 | `/chats`             | Browse saved sessions and load one                |
 | `/delete`            | Delete the current session (with confirmation)    |
 | `/delete_and_new`    | Delete the current session and start a fresh one  |
+| `/view_in_browser`   | Render the current session as HTML and open it    |
 
 ### Keyboard shortcuts
 
@@ -87,6 +88,13 @@ a newline inside your message. Press **Enter** to send.
 Every conversation is automatically saved to `chats/YYYYMMDD_HHMMSS.json`.  
 The last session is restored automatically when you restart the app.  
 Sessions with no messages are never written to disk.
+
+`/view_in_browser` saves the session and writes a standalone
+`chats/YYYYMMDD_HHMMSS.html` next to the JSON (same name, `.html` extension),
+then opens it with your default browser. Assistant replies keep their markdown
+formatting — headings, tables, and syntax-highlighted code blocks — and the page
+follows your system light/dark preference. The file is regenerated on every run,
+so it always reflects the current conversation.
 
 ## Web search
 
