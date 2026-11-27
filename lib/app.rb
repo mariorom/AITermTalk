@@ -7,6 +7,7 @@ require 'tty-markdown'
 require 'pastel'
 require 'io/console'
 require 'json'
+require 'date'
 
 # Make Escape cancel any tty-prompt select/ask menu.
 TTY::Prompt::List.prepend(Module.new do
@@ -92,7 +93,7 @@ class App
       label = "#{m[:name].ljust(name_w)}  #{ws}  #{api_tag}  " \
               "#{m[:input_price].ljust(in_w)}  " \
               "#{m[:output_price].ljust(out_w)}  " \
-              "#{@pastel.dim(m[:description])}"
+              "#{shutdown_tag(m)}#{@pastel.dim(m[:description])}"
       { name: label, value: m }
     end
 
@@ -105,6 +106,19 @@ class App
   rescue TTY::Reader::InputInterrupt, Interrupt
     puts "\nGoodbye!"
     exit 0
+  end
+
+  # Yellow "shuts down <date>" warning for deprecated models (red once the date
+  # has passed); empty for models without a shutdown_date.
+  def shutdown_tag(model)
+    return '' unless model[:shutdown_date]
+
+    date = Date.iso8601(model[:shutdown_date])
+    if date <= Date.today
+      @pastel.red.bold("⚠ shut down #{date.strftime('%b %-d, %Y')}  ")
+    else
+      @pastel.yellow("⚠ shuts down #{date.strftime('%b %-d, %Y')}  ")
+    end
   end
 
   # ── Session bootstrap ─────────────────────────────────────────────────────
@@ -757,10 +771,8 @@ class App
       params[:input] = @session.messages.map { |m| { role: m[:role], content: m[:content] } }
     end
 
-    params[:tools] = [{ type: 'web_search_preview' }] if use_websearch
-
-    # o-series reasoning models don't accept temperature
-    params[:temperature] = 0.7 unless model_id.match?(/\Ao[1-9]/)
+    params[:tools] = [{ type: 'web_search' }] if use_websearch
+    params[:temperature] = 0 if @model[:supports_temperature]
 
     with_rate_limit_retry do
       response = @client.responses.create(parameters: params)
@@ -799,20 +811,12 @@ class App
   # ── Chat Completions API (stateless — sends full history each time) ───────
 
   def call_chat_completions_api
-    model_id = if @model[:web_search_capable] &&
-                    @session.web_search_enabled &&
-                    @model[:search_id]
-                 @model[:search_id]
-               else
-                 @model[:id]
-               end
-
     params = {
-      model:    model_id,
+      model:    @model[:id],
       messages: @session.messages
     }
 
-    params[:temperature] = 0.7 unless model_id.match?(/\Ao[1-9]|search-preview/)
+    params[:temperature] = 0 if @model[:supports_temperature]
 
     with_rate_limit_retry do
       response = @client.chat(parameters: params)

@@ -34,9 +34,8 @@ Models marked **🔍 web search** support live internet lookups.
 The prompt shows your active model and web-search status:
 
 ```
-gpt-4o 🔍on ❯ _
-gpt-4o 🔍off ❯ _
-o1 ❯ _
+gpt-6.2-sol 🔍on ❯ _
+gpt-6.2-sol 🔍off ❯ _
 ```
 
 ### Commands
@@ -98,7 +97,12 @@ so it always reflects the current conversation.
 
 ## Web search
 
-Only `gpt-4o` and `gpt-4o-mini` support web search.  
-When enabled, the app uses OpenAI's `-search-preview` model variants  
-(`gpt-4o-search-preview` / `gpt-4o-mini-search-preview`) which include  
-real-time internet results grounded in the response.
+All listed models support web search. When enabled, requests include OpenAI's
+`web_search` tool (Responses API), so replies can be grounded in real-time
+internet results.
+
+## Temperature
+
+Models flagged `supports_temperature: true` in `lib/models_data.rb` are sent
+`temperature: 0`. The current GPT-6 models reject `temperature` unless reasoning
+is disabled, so it is not sent to them (nor to o3); GPT-4o and GPT-4o Mini use it.

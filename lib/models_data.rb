@@ -1,104 +1,94 @@
 # frozen_string_literal: true
 
+# The first entry is the fallback used when a saved chat references a model
+# that is no longer listed here.
+#
+# supports_temperature: when true, requests are sent with temperature 0 (the
+# lowest/most deterministic). The GPT-6 models reject `temperature` unless
+# reasoning effort is set to "none", so it is disabled for them (and for o3).
+#
+# shutdown_date: optional YYYY-MM-DD; shown as a warning in the model picker.
 MODELS = [
   {
-    id:                  'gpt-4o',
-    search_id:           'gpt-4o-search-preview',
-    short_name:          'gpt-4o',
-    name:                'GPT-4o',
-    description:         'Most capable multimodal model — text, vision & reasoning',
-    input_price:         '$2.50 / 1M tokens',
-    output_price:        '$10.00 / 1M tokens',
-    web_search_capable:  true,
-    responses_api:       true
+    id:                   'gpt-6.2-sol',
+    short_name:           'gpt-6.2-sol',
+    name:                 'GPT-6.2 Sol',
+    description:          'Go-to model for everyday work',
+    input_price:          '$2.00 / 1M tokens',
+    output_price:         '$10.00 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: false
   },
   {
-    id:                  'gpt-4o-mini',
-    search_id:           'gpt-4o-mini-search-preview',
-    short_name:          'gpt-4o-mini',
-    name:                'GPT-4o Mini',
-    description:         'Affordable, fast multimodal model for everyday tasks',
-    input_price:         '$0.15 / 1M tokens',
-    output_price:        '$0.60 / 1M tokens',
-    web_search_capable:  true,
-    responses_api:       true
+    id:                   'gpt-6.2-astra',
+    short_name:           'gpt-6.2-astra',
+    name:                 'GPT-6.2 Astra',
+    description:          'Most capable model, for the hardest problems',
+    input_price:          '$8.00 / 1M tokens',
+    output_price:         '$40.00 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: false
   },
   {
-    id:                  'chatgpt-4o-latest',
-    search_id:           nil,
-    short_name:          '4o-latest',
-    name:                'ChatGPT-4o Latest',
-    description:         'Continuously-updated GPT-4o snapshot used in ChatGPT',
-    input_price:         '$5.00 / 1M tokens',
-    output_price:        '$15.00 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       false
+    id:                   'gpt-6.1-terra',
+    short_name:           'gpt-6.1-terra',
+    name:                 'GPT-6.1 Terra',
+    description:          'Fast, efficient model',
+    input_price:          '$1.00 / 1M tokens',
+    output_price:         '$5.00 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: false
   },
   {
-    id:                  'gpt-4-turbo',
-    search_id:           nil,
-    short_name:          'gpt-4-turbo',
-    name:                'GPT-4 Turbo',
-    description:         'High-capability GPT-4 with 128k context window',
-    input_price:         '$10.00 / 1M tokens',
-    output_price:        '$30.00 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       false
+    id:                   'gpt-6-luna',
+    short_name:           'gpt-6-luna',
+    name:                 'GPT-6 Luna',
+    description:          'Cheapest model, for focused high-volume tasks',
+    input_price:          '$0.10 / 1M tokens',
+    output_price:         '$0.50 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: false
+  },
+
+  # ── Deprecated but still available — remove after their shutdown dates ──
+  {
+    id:                   'gpt-4o',
+    short_name:           'gpt-4o',
+    name:                 'GPT-4o',
+    description:          'Previous-generation multimodal model',
+    shutdown_date:        '2027-01-14',
+    input_price:          '$2.50 / 1M tokens',
+    output_price:         '$10.00 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: true
   },
   {
-    id:                  'gpt-3.5-turbo',
-    search_id:           nil,
-    short_name:          'gpt-3.5',
-    name:                'GPT-3.5 Turbo',
-    description:         'Fast and cost-effective for simpler tasks',
-    input_price:         '$0.50 / 1M tokens',
-    output_price:        '$1.50 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       false
+    id:                   'gpt-4o-mini',
+    short_name:           'gpt-4o-mini',
+    name:                 'GPT-4o Mini',
+    description:          'Previous-generation small, fast model',
+    shutdown_date:        '2027-01-14',
+    input_price:          '$0.15 / 1M tokens',
+    output_price:         '$0.60 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: true
   },
   {
-    id:                  'o1',
-    search_id:           nil,
-    short_name:          'o1',
-    name:                'o1',
-    description:         'Powerful reasoning model for complex problem solving',
-    input_price:         '$15.00 / 1M tokens',
-    output_price:        '$60.00 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       true
-  },
-  {
-    id:                  'o1-mini',
-    search_id:           nil,
-    short_name:          'o1-mini',
-    name:                'o1 Mini',
-    description:         'Efficient reasoning for coding, math & STEM',
-    input_price:         '$3.00 / 1M tokens',
-    output_price:        '$12.00 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       true
-  },
-  {
-    id:                  'o3',
-    search_id:           nil,
-    short_name:          'o3',
-    name:                'o3',
-    description:         'Most powerful reasoning model available',
-    input_price:         '$10.00 / 1M tokens',
-    output_price:        '$40.00 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       true
-  },
-  {
-    id:                  'o3-mini',
-    search_id:           nil,
-    short_name:          'o3-mini',
-    name:                'o3 Mini',
-    description:         'Compact reasoning model — speed vs. capability balance',
-    input_price:         '$1.10 / 1M tokens',
-    output_price:        '$4.40 / 1M tokens',
-    web_search_capable:  false,
-    responses_api:       true
+    id:                   'o3',
+    short_name:           'o3',
+    name:                 'o3',
+    description:          'Previous-generation reasoning model',
+    shutdown_date:        '2026-12-11',
+    input_price:          '$2.00 / 1M tokens',
+    output_price:         '$8.00 / 1M tokens',
+    web_search_capable:   true,
+    responses_api:        true,
+    supports_temperature: false
   }
 ].freeze
-
