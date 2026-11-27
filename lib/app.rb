@@ -67,7 +67,7 @@ class App
   def print_banner
     puts @pastel.cyan.bold(<<~BANNER)
       ╔══════════════════════════════════╗
-      ║        ChatGPTote  v1.0          ║
+      ║        AITermTalk  v1.0.1        ║
       ║  Your terminal ChatGPT client    ║
       ╚══════════════════════════════════╝
     BANNER

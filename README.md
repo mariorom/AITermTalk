@@ -1,4 +1,4 @@
-# ChatGPTote 🤖
+# AITermTalk 🤖
 
 A terminal ChatGPT client written in Ruby.
 
@@ -11,7 +11,7 @@ A terminal ChatGPT client written in Ruby.
 ## Setup
 
 ```bash
-cd chatgptote
+cd aitermtalk
 bundle install
 export OPENAI_ACCESS_TOKEN=sk-...
 ```
@@ -19,9 +19,9 @@ export OPENAI_ACCESS_TOKEN=sk-...
 ## Run
 
 ```bash
-bundle exec ruby chatgptote.rb
+bundle exec ruby aitermtalk.rb
 # or, after chmod +x:
-./chatgptote.rb
+./aitermtalk.rb
 ```
 
 ## Usage

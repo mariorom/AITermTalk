@@ -53,7 +53,7 @@ module HtmlExporter
       <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>#{esc(name)} — ChatGPTote</title>
+      <title>#{esc(name)} — AITermTalk</title>
       <style>
       #{stylesheet}
       </style>
